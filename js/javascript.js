@@ -1,0 +1,114 @@
+let displayimg = document.querySelector("#display");
+let side = document.querySelector("#side");
+let nav = document.querySelector("#nav");
+let loader = document.querySelector("#loader");
+let lear2 = document.querySelector(".lear-2");
+let display_wasf = document.querySelector("#display-wasf");
+let col = document.querySelector("col-md-3");
+
+async function apis() {
+  try {
+    let foodeapis = await fetch(
+      "https://www.themealdb.com/api/json/v1/1/search.php?s="
+    );
+    let res = await foodeapis.json();
+
+    displaycol = {
+      meals: res.meals,
+      strMeal: res.strMeal,
+    };
+    console.log(res);
+
+    display();
+  } catch (error) {
+  } finally {
+    // loader.classList.add("d-none");
+    lear2.classList.add("d-none");
+  }
+}
+apis();
+
+let arr = [];
+function display() {
+  cartona = ``;
+  for (let i = 0; i < displaycol.meals.length; i++) {
+    cartona += `
+        <div class="col-md-3 col-sm-6 gy-4 ">
+
+      <div class="img" onclick="wasf(            '${displaycol.meals[i].strMealThumb}',
+            '${displaycol.meals[i].strMeal}',
+            '${displaycol.meals[i].idMeal}')">
+        <img src="${displaycol.meals[i].strMealThumb}" class="rounded rounded-2"  alt="" />
+        <div class="lear">
+          <h3 class="text-center">${displaycol.meals[i].strMeal}</h3>
+        </div>
+      </div>
+
+    </div>
+
+        `;
+  }
+
+  displayimg.innerHTML += cartona;
+}
+
+side.addEventListener("click", function () {
+  side.classList.toggle("fa-bars");
+  side.classList.add("fa-x");
+  nav.classList.toggle("left");
+});
+
+async function wasf(img, name, id) {
+  displayimg.innerHTML = "";
+
+  let api = await fetch(
+    `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`
+  );
+  let res = await api.json();
+  let meal = res.meals[0];
+
+  // for (let i = 0; i <= 20; i++) {
+  //   let lest = ``;
+  //   let ing = `strIngredient${i}`;
+  //   let meas = `strMeasure${i}`;
+  //   lest+=`
+  //   ${ing} ${meas}
+  //   `
+  // }
+
+  let ingredients = "";
+  for (let i = 1; i <= 20; i++) {
+    let ingredient = (
+      meal[`strMeasure${i}`] +
+      " " +
+      meal[`strIngredient${i}`]
+    ).trim();
+    if (ingredient) {
+      ingredients += `<li class="alert alert-info m-2 p-1">${ingredient}</li>`;
+    }
+  }
+
+  let cartona2 = `
+    <div class="col-12 d-flex text-light">
+    <div>
+      <img src="${img}" class=" pe-4 rounded-3 mb-3 mt-3" width="300">
+      <h1>${name}</h1>
+      </div>
+          <div>
+
+      <p class="mt-4"><strong>Instructions:</strong> ${meal.strInstructions}</p>
+
+      <h3 class="mt-4">Ingredients</h3>
+      <ul class=" d-flex flex-wrap">
+  ${ingredients}
+      </ul>
+
+      <a href="${meal.strSource}" target="_blank" class="btn btn-success mt-4">source</a>
+      <a href="${meal.strYoutube}" target="_blank" class="btn btn-danger mt-4">Watch on YouTube</a>
+    </div>
+
+    </div>
+  `;
+
+  displayimg.innerHTML = cartona2;
+}
